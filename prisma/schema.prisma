@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Doctor {
+  id           Int           @id @default(autoincrement()) @map("doctor_id")
+  fullName     String        @map("full_name") @db.VarChar(100)
+  specialty    String        @db.VarChar(100)
+  phoneNumber  String?       @map("phone_number") @db.VarChar(20)
+  createdAt    DateTime?     @default(now()) @map("created_at") @db.Timestamp(6)
+  Appointment  Appointment[]
+
+  @@map("doctors")
+}
+
+model Patient {
+  id           Int           @id @default(autoincrement()) @map("patient_id")
+  fullName     String        @map("full_name") @db.VarChar(100)
+  dateOfBirth  DateTime      @map("date_of_birth") @db.Date
+  phoneNumber  String?       @map("phone_number") @db.VarChar(20)
+  email        String?       @db.VarChar(150)
+  createdAt    DateTime?     @default(now()) @map("created_at") @db.Timestamp(6)
+  Appointment  Appointment[]
+
+  @@map("patients")
+}
+
+model Appointment {
+  id                Int      @id @default(autoincrement()) @map("appointment_id")
+  patientId         Int      @map("patient_id")
+  doctorId          Int      @map("doctor_id")
+  appointmentDate   DateTime @map("appointment_date") @db.Date
+  status            String   @default("scheduled") @db.VarChar(20)
+  createdAt         DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+
+  Doctor            Doctor   @relation(fields: [doctorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  Patient           Patient  @relation(fields: [patientId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("appointments")
+}
